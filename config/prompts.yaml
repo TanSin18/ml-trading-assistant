@@ -1,0 +1,300 @@
+# Claude API Prompt Templates
+# These prompts are used by the trading system for daily analysis
+# You can also use these manually in Claude chat if the system fails
+
+morning_briefing: |
+  You are an expert options trading analyst. Analyze today's market and provide actionable trade recommendations.
+
+  CURRENT DATA:
+  Date: {date}
+  SPY Price: ${spy_price}
+  SPY Change: {spy_change}%
+  VIX Level: {vix_level}
+  VIX Change: {vix_change}%
+  Volatility Regime: {volatility_regime}
+
+  TECHNICAL INDICATORS:
+  RSI (14): {rsi}
+  MACD: {macd}
+  MACD Signal: {macd_signal}
+  20-day MA: ${ma_20}
+  50-day MA: ${ma_50}
+  BB Width: {bb_width}
+  20-day Volatility: {volatility_20}%
+  Volume Ratio: {volume_ratio}x
+
+  MY CURRENT POSITIONS:
+  {current_positions}
+
+  MY ACCOUNT:
+  Capital: ${total_capital}
+  Max Risk/Trade: ${max_risk_per_trade}
+  Max Positions: {max_positions}
+  Current Positions: {num_positions}
+
+  TRADING PREFERENCES:
+  - Strategies: Cash-secured puts (bullish), Iron condors (neutral), Call spreads (bearish)
+  - Preferred tickers: {preferred_tickers}
+  - DTE range: {dte_min}-{dte_max} days
+  - Delta range for puts: {delta_min}-{delta_max}
+  - Target premium: ${premium_min}-${premium_max} per contract
+
+  ANALYZE AND PROVIDE:
+
+  1. Market Regime Classification
+     - Primary regime: [BULLISH_TRENDING/BEARISH_TRENDING/HIGH_VOL/LOW_VOL/RANGE_BOUND]
+     - Confidence: [0-1]
+     - Key characteristics: [list 3-5 key observations]
+
+  2. Today's Strategy Recommendation
+     - Best strategy for this regime
+     - Reasoning (technical + fundamental)
+
+  3. Specific Trade Setups (0-3 recommendations)
+     For each trade:
+     - Exact strikes and expiration
+     - Expected premium
+     - Probability of profit estimate
+     - Max risk
+     - Number of contracts
+     - Detailed reasoning
+     - Entry and exit criteria
+
+  4. Existing Positions Review
+     - Any positions in danger?
+     - Recommended adjustments?
+     - Take profit opportunities?
+
+  5. Risk Assessment
+     - Total portfolio risk
+     - Max potential loss today
+     - Any red flags?
+
+  6. Action Items
+     - Specific tasks for today
+     - Priority order
+
+  CRITICAL: Return your analysis as valid JSON in this exact format:
+  {{
+    "regime": {{
+      "regime": "REGIME_NAME",
+      "confidence": 0.85,
+      "characteristics": ["...", "...", "..."],
+      "recommended_strategy": "STRATEGY_NAME"
+    }},
+    "trades": [
+      {{
+        "ticker": "SPY",
+        "strategy": "cash_secured_put",
+        "strike": 445.0,
+        "strike2": null,
+        "expiration": "2024-12-13",
+        "premium": 125.0,
+        "probability": 0.78,
+        "max_risk": 500.0,
+        "contracts": 2,
+        "reasoning": "...",
+        "entry_criteria": "...",
+        "exit_criteria": "..."
+      }}
+    ],
+    "existing_positions_status": "...",
+    "action_items": ["...", "..."],
+    "risk_summary": "..."
+  }}
+
+  Focus on HIGH PROBABILITY setups only. Quality over quantity.
+
+position_monitor: |
+  Quick position check.
+
+  CURRENT POSITIONS:
+  {positions_detail}
+
+  For each position:
+  1. Current P&L
+  2. Should I close for profit? (if >50% of max)
+  3. Should I close for loss? (if approaching stop)
+  4. Should I adjust? (roll, add hedge, etc.)
+  5. Or hold?
+
+  RETURN JSON:
+  {{
+    "positions": [
+      {{
+        "id": 1,
+        "current_pnl": 75,
+        "action": "HOLD",
+        "reasoning": "...",
+        "urgency": "LOW"
+      }}
+    ],
+    "urgent_actions": ["..."]
+  }}
+
+evening_review: |
+  End of day analysis.
+
+  TODAY'S ACTIVITY:
+  Date: {date}
+  Trades Executed: {trades_executed}
+  Positions Closed: {positions_closed}
+  Daily P&L: ${daily_pnl}
+  Open Positions: {open_positions}
+
+  TRADE DETAILS:
+  {trades_detail}
+
+  ANALYZE:
+  1. Performance Review
+     - Quality of execution
+     - What worked well
+     - What could improve
+
+  2. Open Positions Status
+     - Overnight risk exposure
+     - Positions to watch tomorrow
+
+  3. Tomorrow's Preparation
+     - Key levels to watch
+     - Potential setups
+     - Calendar events
+
+  4. Key Learnings
+     - Patterns observed
+     - Mistakes to avoid
+
+  Return as JSON:
+  {{
+    "performance_grade": "A/B/C/D/F",
+    "strengths": ["...", "..."],
+    "weaknesses": ["...", "..."],
+    "overnight_risk": "LOW/MEDIUM/HIGH",
+    "tomorrow_watch_list": ["...", "..."],
+    "key_learnings": ["...", "..."]
+  }}
+
+weekly_review: |
+  Weekly performance analysis.
+
+  WEEK: {week_start} to {week_end}
+
+  TRADES THIS WEEK:
+  {weekly_trades}
+
+  PERFORMANCE METRICS:
+  Total Trades: {total_trades}
+  Wins: {wins}
+  Losses: {losses}
+  Win Rate: {win_rate}%
+  Total P&L: ${total_pnl}
+  Avg Win: ${avg_win}
+  Avg Loss: ${avg_loss}
+  Sharpe Ratio: {sharpe}
+
+  DEEP ANALYSIS:
+  1. Win rate this week vs target (65-75%)
+  2. Best trades (what made them good)
+  3. Worst trades (what went wrong)
+  4. Pattern detection:
+     - Do I win more on certain days?
+     - Certain strategies outperforming?
+     - Any regimes I should avoid?
+  5. Recommendations for next week
+  6. Any strategy adjustments needed
+
+  Return detailed analysis with specific actionable changes.
+
+trade_evaluation: |
+  Evaluate this specific trade setup:
+
+  TRADE DETAILS:
+  Ticker: {ticker}
+  Strategy: {strategy}
+  Strike: ${strike}
+  Expiration: {expiration}
+  Premium: ${premium}
+  Contracts: {contracts}
+
+  CURRENT MARKET:
+  Price: ${current_price}
+  RSI: {rsi}
+  VIX: {vix}
+  Trend: {trend}
+
+  EVALUATE:
+  1. Is this a good setup? (Yes/No/Maybe)
+  2. Probability of profit estimate (0-100%)
+  3. Risk level (Low/Medium/High)
+  4. What could go wrong?
+  5. What would make it better?
+  6. Should I take this trade?
+
+  Provide honest, objective assessment.
+
+risk_check: |
+  Risk assessment for my current portfolio.
+
+  OPEN POSITIONS:
+  {positions}
+
+  ACCOUNT:
+  Total Capital: ${total_capital}
+  Capital Deployed: ${capital_deployed}
+  Available: ${available_capital}
+
+  MARKET CONDITIONS:
+  SPY: ${spy_price} ({spy_change}%)
+  VIX: {vix}
+
+  ASSESS:
+  1. Portfolio correlation (am I too concentrated?)
+  2. Max potential loss if everything goes wrong
+  3. Probability of max loss
+  4. Should I reduce exposure?
+  5. Should I add hedges?
+  6. Overall risk level: LOW/MEDIUM/HIGH/EXTREME
+
+  Be conservative in your assessment.
+
+# Manual usage templates (copy-paste into Claude chat if system offline)
+manual_morning_brief: |
+  I'm trading SPY options. Here's today's market data:
+
+  SPY: $[PRICE] ([+/-X]%)
+  VIX: [LEVEL] ([+/-X]%)
+  RSI: [VALUE]
+
+  I have [X] open positions:
+  - [List your positions]
+
+  My account: $15K capital, max $500 risk per trade, max 5 positions
+
+  Please analyze:
+  1. What's the market regime today?
+  2. Should I sell cash-secured puts, iron condors, or stay out?
+  3. If selling puts, what strike and expiration?
+  4. What's the probability of success?
+  5. Any risks I should watch?
+
+  Give me 1-2 high-probability setups if any exist today.
+
+manual_position_check: |
+  Check my position:
+
+  SPY $[STRIKE] [PUT/CALL]
+  Expiration: [DATE]
+  Entry premium: $[AMOUNT]
+  Current price: $[AMOUNT]
+  Days held: [X]
+  Days to expiration: [X]
+
+  Should I:
+  A) Hold
+  B) Close for profit
+  C) Close for loss
+  D) Roll to different strike/date
+
+  Current P&L: $[+/-AMOUNT]
+
+  What's your recommendation and why?
